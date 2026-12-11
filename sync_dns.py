@@ -2,7 +2,7 @@
 """各地区 proxyip 同步到 ganggg.xyz：
 <cc>.proxyip = 全部, <cc>-5.proxyip = 前5, <cc>-10.proxyip = 前10。
 只更新有变化的记录；单个子域名失败不影响其他。"""
-import json, sys, time, urllib.request
+import json, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 base = Path(__file__).parent
@@ -25,6 +25,8 @@ def call(method, path, body=None):
                 data=json.dumps(body).encode() if body else None)
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.load(r)
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"HTTP {e.code} {e.read().decode()[:300]}")
         except Exception as e:
             last = e
             time.sleep(2 * (attempt + 1))
