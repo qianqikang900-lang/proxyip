@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""把各地区 proxyip 前5条同步到 <cc>.proxyip.ganggg.xyz 的 A 记录（Cloudflare API）。"""
+"""各地区 proxyip 同步到 ganggg.xyz：
+<cc>.proxyip = 全部, <cc>-5.proxyip = 前5, <cc>-10.proxyip = 前10。"""
 import json, sys, urllib.request
 from pathlib import Path
 
@@ -25,14 +26,20 @@ zones = call("GET", "/zones?name=ganggg.xyz")["result"]
 if not zones:
     sys.exit("找不到 ganggg.xyz zone，检查 token 权限")
 zid = zones[0]["id"]
-for f in sorted((base / "data/valid/countries").glob("*.txt")):
-    cc = f.stem.lower()
-    name = f"{cc}.proxyip.ganggg.xyz"
-    ips = [l.split(":")[0].split("#")[0] for l in f.read_text().splitlines()[:5]]
+
+def sync(label, ips):
+    name = f"{label}.proxyip.ganggg.xyz"
     old = call("GET", f"/zones/{zid}/dns_records?type=A&name={name}&per_page=100")["result"]
     for rec in old:
         call("DELETE", f"/zones/{zid}/dns_records/{rec['id']}")
     for ip in ips:
         call("POST", f"/zones/{zid}/dns_records",
-             {"type": "A", "name": f"{cc}.proxyip", "content": ip, "ttl": 300, "proxied": False})
-    print("dns synced", name, ips)
+             {"type": "A", "name": f"{label}.proxyip", "content": ip, "ttl": 300, "proxied": False})
+    print("dns synced", name, len(ips))
+
+for f in sorted((base / "data/valid/countries").glob("*.txt")):
+    cc = f.stem.lower()
+    ips = [l.split(":")[0].split("#")[0] for l in f.read_text().splitlines()]
+    sync(cc, ips)
+    sync(f"{cc}-5", ips[:5])
+    sync(f"{cc}-10", ips[:10])
