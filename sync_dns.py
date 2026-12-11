@@ -53,6 +53,8 @@ def sync(label, ips):
 
 fails = []
 for f in sorted((base / "data/valid/countries").glob("*.txt")):
+    if f.stem not in ("JP", "US"):
+        continue
     cc = f.stem.lower()
     ips = list(dict.fromkeys(l.split(":")[0].split("#")[0] for l in f.read_text().splitlines()))
     for label, sub in [(cc, ips), (f"{cc}-5", ips[:5]), (f"{cc}-10", ips[:10])]:
