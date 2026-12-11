@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """各地区 proxyip 同步到 ganggg.xyz：
 <cc>.proxyip = 全部, <cc>-5.proxyip = 前5, <cc>-10.proxyip = 前10。"""
-import json, sys, urllib.request
+import json, sys, time, urllib.request
 from pathlib import Path
 
 base = Path(__file__).parent
@@ -17,10 +17,16 @@ H = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 API = "https://api.cloudflare.com/client/v4"
 
 def call(method, path, body=None):
-    req = urllib.request.Request(API + path, method=method, headers=H,
-        data=json.dumps(body).encode() if body else None)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(API + path, method=method, headers=H,
+                data=json.dumps(body).encode() if body else None)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(3)
 
 zones = call("GET", "/zones?name=ganggg.xyz")["result"]
 if not zones:
@@ -39,7 +45,7 @@ def sync(label, ips):
 
 for f in sorted((base / "data/valid/countries").glob("*.txt")):
     cc = f.stem.lower()
-    ips = [l.split(":")[0].split("#")[0] for l in f.read_text().splitlines()]
+    ips = list(dict.fromkeys(l.split(":")[0].split("#")[0] for l in f.read_text().splitlines()))
     sync(cc, ips)
     sync(f"{cc}-5", ips[:5])
     sync(f"{cc}-10", ips[:10])
