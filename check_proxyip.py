@@ -121,10 +121,13 @@ def load_candidates(sources_path):
                 continue
         else:
             try:
-                text = fetch_text(url)
+                text = fetch_text(url.rsplit('@',1)[0] if '@' in url and '://' in url.rsplit('@',1)[0] else url)
             except Exception as e:
                 print(f"警告：拉取源失败 {url}（{e}）", file=sys.stderr)
                 continue
+        if '@' in url and not url.startswith('dns:'):
+            tags = url.rsplit('@',1)[1].split(',')
+            text = '\n'.join(l for l in text.splitlines() if any(l.rstrip().endswith('#'+t) or ('#'+t) in l for t in tags))
         entries = parse_candidates(text)
         print(f"源 {url}：解析出 {len(entries)} 条")
         for key in entries:
