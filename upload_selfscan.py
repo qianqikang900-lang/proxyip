@@ -7,7 +7,9 @@ tok=""
 for line in open(os.path.join(BASE,"github.env")):
     if "github_pat_" in line: tok=re.search(r"github_pat_[A-Za-z0-9_]+",line).group(0)
 rows=[]
-for line in open(os.path.join(BASE,"latest.txt")):
+import sys
+src=sys.stdin if not sys.stdin.isatty() else open(os.path.join(BASE,"latest.txt"))
+for line in src:
     m=re.match(r"(\d+\.\d+\.\d+\.\d+:\d+#(?:JP|US)-tcp\d+ms)",line.strip())
     if m: rows.append(m.group(1))
 def upload(name,lines):
