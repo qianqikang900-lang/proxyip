@@ -202,4 +202,3 @@ async def main():
 
 asyncio.run(main())
 EOF
-chmod +x /root/proxyip/exp_proxyip.py
