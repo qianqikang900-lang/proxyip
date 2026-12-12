@@ -1,4 +1,3 @@
-rm -f /root/proxyip/known.txt && cat << 'EOF' > /root/proxyip/exp_proxyip.py
 #!/usr/bin/env python3
 import asyncio, base64, json, os, re, ssl, sys, time, urllib.request
 from collections import Counter
@@ -16,7 +15,7 @@ DAILY_LIST_URLS = [
 ]
 
 # 3. 密度阈值配置：单个 /24 段在每日名单中至少包含几个独立 IP 才纳入扫描
-MIN_IP_PER_CIDR = 3
+MIN_IP_PER_CIDR = 2
 # 自动挑段数量上限
 MAX_AUTO_SEEDS = 15
 
@@ -201,4 +200,3 @@ async def main():
         print(f"# skip github known.txt update (no new IPs, last refresh {hours_since_last:.1f}h ago)", file=sys.stderr)
 
 asyncio.run(main())
-EOF
