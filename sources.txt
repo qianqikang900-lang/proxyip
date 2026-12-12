@@ -44,3 +44,5 @@ dns:us.ipdb.rr.nu
 https://zip.cm.edu.kg/all.txt@JP,US
 https://cdn.jsdelivr.net/gh/LeilaoMi/cf-proxyip-us@main/docs/all.txt
 dns:proxyip.leilaomi.cc.cd
+dns:ProxyIP.JP.fxxk.dedyn.io
+dns:ProxyIP.US.fxxk.dedyn.io
