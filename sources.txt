@@ -47,5 +47,3 @@ dns:proxyip.leilaomi.cc.cd
 dns:ProxyIP.JP.fxxk.dedyn.io
 dns:ProxyIP.US.fxxk.dedyn.io
 https://cdn.jsdelivr.net/gh/qianqikang900-lang/proxyip@main/proxyip-selfscan.txt
-https://raw.githubusercontent.com/qianqikang900-lang/cf-ips/main/RIPEstat%20Announced%20Prefixes%20API.txt@JP,US
-https://raw.githubusercontent.com/qianqikang900-lang/cf-ips/main/as-ip-blocks.txt@JP,US
